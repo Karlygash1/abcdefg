@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Топқа бөлу</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&amp;family=Golos+Text:wght@400;600&amp;display=swap">
+<style>
+/* Layout: сол жақта тізім мен баптау, оң жақта топтар; телефонда бір баған */
+:root{--bg:#eef3f6;--card:#fff;--fg:#13242e;--mute:#566a76;--line:#cbd9e0;--acc:#00708a;--on:#fff;--sun:#f2bc1b;
+--display:'Unbounded',system-ui,sans-serif;--body:'Golos Text',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d181f;--card:#16252e;--fg:#e6f0f4;--mute:#9bb0bb;--line:#2c414d;--acc:#45c3dc;--on:#06161c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d181f;--card:#16252e;--fg:#e6f0f4;--mute:#9bb0bb;--line:#2c414d;--acc:#45c3dc;--on:#06161c;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+#phys{position:fixed;inset:0;overflow:hidden;pointer-events:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));grid-auto-rows:96px;align-items:center;justify-items:center;color:var(--acc);opacity:.28;font:italic 1.25rem Cambria,'Times New Roman',serif;white-space:nowrap;user-select:none}
+#phys span:nth-child(3n){font-size:1.7rem;transform:rotate(-9deg)}
+#phys span:nth-child(3n+1){transform:rotate(7deg) translateY(14px)}
+#phys span:nth-child(4n){color:var(--fg)}
+main{position:relative;max-width:1040px;margin:auto;padding-block:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 clamp(1.5rem,5vw,2.2rem)/1.2 var(--display);margin:0 0 6px}
+h1+p{margin:0 0 24px;color:var(--mute)}
+h1,h1+p,.bar strong{text-shadow:0 0 6px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg)}
+.bar button{background:var(--card)}
+.wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}}
+form,.group{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+form{display:grid;gap:12px}
+label{font-weight:600}
+textarea,select,input[type=number]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:240px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 84px;gap:8px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400}
+button{font:600 1rem var(--body);cursor:pointer;border-radius:8px;padding:12px 16px;border:1px solid var(--acc);background:var(--acc);color:var(--on)}
+button.alt{background:transparent;color:var(--acc)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+small{color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+#groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.group{border-top:6px solid var(--acc);min-width:0}
+.group h2{font:600 1rem var(--display);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.group h2 span{font:400 .85rem var(--body);color:var(--mute)}
+ol{margin:0;padding-left:22px;overflow-wrap:anywhere}
+li{padding-block:3px}
+.cap{font-weight:600}.cap::after{content:" ★ жетекші";color:var(--mute);font-weight:400;font-size:.85rem}
+#out{width:100%;min-height:160px;margin-top:12px}
+</style>
+</head><body>
+<div id="phys" aria-hidden="true"></div>
+<main>
+<h1>Топқа бөлу</h1>
+<p>Есімдерді жазыңыз, топ санын таңдаңыз, қалғанын кездейсоқ таңдау шешеді.</p>
+<div class="wrap">
+<form id="f">
+<label for="names">Қатысушылар (әр жолға бір есім)</label>
+<textarea id="names"></textarea>
+<small id="count"></small>
+<label for="mode">Қалай бөлеміз?</label>
+<div class="row">
+<select id="mode"><option value="groups">Топ саны</option><option value="size">Топта ең көбі неше адам</option></select>
+<input id="num" type="number" min="1" value="4" aria-label="Сан">
+</div>
+<label class="check"><input type="checkbox" id="lead"> Әр топқа жетекші тағайындау</label>
+<button>Топқа бөлу</button>
+<button type="button" class="alt" id="dl">Тізімді HTML файлға сақтау</button>
+<button type="button" class="alt" id="clear">Тізімді тазалау</button>
+<small id="msg" role="status"></small>
+</form>
+<section>
+<div class="bar"><strong id="sum"></strong><button type="button" class="alt" id="copy">Нәтижені көшіру</button></div>
+<div id="groups"></div>
+<textarea id="out" readonly="" hidden="" aria-label="Нәтиже мәтіні"></textarea>
+</section>
+</div>
+</main>
+<script type="application/json" id="data">["АҚНИЯТҰЛЫ АЛИНҰР","АЛМАЗ ТОҒЖАН","Аманбаева Нұрилла","ӘМІРХАН БАҚДАУЛЕТ","БАХЫТ АЙЗЕРЕ","БЕЙСЕН ИСЛАМБЕК","БОЛАТБЕК МАРҒҰЛАН","ЕРЛАНҚЫЗЫ АЙША БИБІ","ЖЕТІБАЕВА АЙЗЕРЕ","ЖОЛДЫБАЙ ЖАННҰР","ЗАМИРҰЛЫ СҮННЕТБАЙ","МАДЕЛХАН АДИНА","МАРАТ АЯНАТ","МАУДЕТ ІҢКАР","МИРАМБЕК ЖАНАСЫЛ","Мұхамбетжанқызы Айдай","НҰРЖАНҚЫЗЫ ЖАННҰР","НҰРЛАНҰЛЫ ДІНМҰХАММЕД","ОРАЗ СҰЛТАН БЕЙБАРЫС","САМЫРАТ ЕРНАР","Сәруар Жасмин","СЕРІКБАЕВ ЗАҢҒАР","ТОТАНОВА АЙЗАДА","ТҰРАР АЙЗЕРЕ"]</script>
+<script>
+const $=id=>document.getElementById(id);
+const pristine=document.documentElement.cloneNode(true);
+const sample=JSON.parse($("data").textContent).join("\n");
+let text="";
+const isSample=false;
+$("names").value=sample;
+const list=()=>$("names").value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);
+const count=()=>$("count").textContent="Барлығы: "+list().length+" адам";
+function rnd(n){const a=new Uint32Array(1),lim=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function split(example){
+ const p=list(),k=Number($("num").value);
+ $("msg").textContent="";
+ if(p.length<2){$("msg").textContent="Кемінде екі есім жазыңыз.";return}
+ if(!Number.isInteger(k)||k<1){$("msg").textContent="1 немесе одан үлкен бүтін сан енгізіңіз.";return}
+ if($("mode").value==="groups"&&k>p.length){$("msg").textContent="Топ саны адам санынан көп болмауы керек.";return}
+ const g=$("mode").value==="groups"?k:Math.ceil(p.length/k);
+ const res=Array.from({length:g},()=>[]);
+ shuffle(p).forEach((n,i)=>res[i%g].push(n));
+ const lead=$("lead").checked;
+ const caps=res.map(r=>lead?rnd(r.length):-1);
+ $("groups").replaceChildren(...res.map((r,i)=>{
+  const d=document.createElement("div");d.className="group";
+  const h=document.createElement("h2");h.textContent=(i+1)+"-топ";
+  const c=document.createElement("span");c.textContent=r.length+" адам";h.append(c);
+  const o=document.createElement("ol");
+  r.forEach((n,j)=>{const li=document.createElement("li");li.textContent=n;if(j===caps[i])li.className="cap";o.append(li)});
+  d.append(h,o);return d}));
+ text=res.map((r,i)=>(i+1)+"-топ:\n"+r.map((n,j)=>"• "+n+(j===caps[i]?" (жетекші)":"")).join("\n")).join("\n\n");
+ $("sum").textContent=(example?"Мысал: ":"")+g+" топ, "+p.length+" адам";
+ $("out").hidden=true;$("copy").textContent="Нәтижені көшіру";
+}
+function save(){}
+$("f").addEventListener("submit",e=>{e.preventDefault();split(false);save()});
+$("f").addEventListener("input",()=>{count();save()});
+$("clear").onclick=()=>{$("names").value="";count();save();$("names").focus()};
+$("copy").onclick=()=>{const fail=()=>{const o=$("out");o.hidden=false;o.value=text;o.select();$("copy").textContent="Мәтінді қолмен көшіріңіз"};
+ try{navigator.clipboard.writeText(text).then(()=>$("copy").textContent="Көшірілді",fail)}catch(e){fail()}};
+count();split(isSample);
+$("dl").onclick=()=>{const c=pristine.cloneNode(true);
+c.querySelector("#data").textContent=JSON.stringify(list()).replace(/</g,"\\u003c");
+const u=URL.createObjectURL(new Blob(["<!doctype html>\n"+c.outerHTML],{type:"text/html"}));
+const x=document.createElement("a");x.href=u;x.download="oqushylar-tizimi.html";x.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+const F=["E = mc²","F = ma","v = s / t","p = mv","U = IR","P = UI","E = hν","F = G·m₁m₂ / r²","Eₖ = mv² / 2","Eₚ = mgh","ρ = m / V","p = F / S","T = 2π√(l / g)","λ = v / ν","Q = cmΔt","pV = νRT","A = Fs cos α","F = k·q₁q₂ / r²","s = v₀t + at² / 2","F = kx","n = sin α / sin β","Φ = BS cos α"];
+$("phys").replaceChildren(...Array.from({length:220},(_,i)=>{const s=document.createElement("span");s.textContent=F[(i*5)%F.length];return s}));
+</script></body></html>
